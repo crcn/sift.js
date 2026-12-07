@@ -355,7 +355,12 @@ export const numericalOperation = (createTester: (value: any) => Tester) =>
         (b) => {
           const actualValue = coercePotentiallyNull(b);
           return (
-            typeof comparable(actualValue) === typeofParams && test(actualValue)
+            // Arrays and null both have typeof "object", but an array must
+            // match through its elements, not numeric coercion against null.
+            (params === null
+              ? actualValue === null
+              : typeof comparable(actualValue) === typeofParams) &&
+            test(actualValue)
           );
         },
         owneryQuery,
